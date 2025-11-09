@@ -6,9 +6,6 @@ map<Horario[]> horariosStore = {};
 map<Precio[]> preciosStore = {};
 map<TicketCompraResponse> ticketsStore = {};
 
-// Valid API keys for authentication
-string[] validApiKeys = ["api-key-123", "test-key-456", "demo-key-789"];
-
 // Initialize sample data
 function initSampleData() {
     // Sample schedules for Retiro-Tigre route
@@ -65,44 +62,7 @@ function initSampleData() {
     preciosStore["Tigre-Retiro-2025-11-08"] = tigreRetiroPrecios;
 }
 
-// Authentication interceptor
-public service class AuthInterceptor {
-    *http:RequestInterceptor;
-
-    resource function 'default [string... path](http:RequestContext ctx, http:Request req) returns http:NextService|http:Unauthorized|error? {
-        string|http:HeaderNotFoundError apiKey = req.getHeader("X-API-Key");
-        
-        if apiKey is http:HeaderNotFoundError {
-            http:Unauthorized unauthorized = {
-                body: {message: "API Key required in X-API-Key header"}
-            };
-            return unauthorized;
-        }
-        
-        boolean isValidKey = false;
-        foreach string validKey in validApiKeys {
-            if apiKey == validKey {
-                isValidKey = true;
-                break;
-            }
-        }
-        
-        if !isValidKey {
-            http:Unauthorized unauthorized = {
-                body: {message: "Invalid API Key"}
-            };
-            return unauthorized;
-        }
-        
-        return ctx.next();
-    }
-}
-
-service http:InterceptableService /v1 on new http:Listener(8080) {
-    
-    public function createInterceptors() returns AuthInterceptor {
-        return new AuthInterceptor();
-    }
+service /v1 on new http:Listener(8080) {
     
     function init() {
         initSampleData();
